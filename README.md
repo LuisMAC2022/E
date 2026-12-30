@@ -21,3 +21,11 @@ El motor de dados.js integra movimiento y rotación en 3D a 120 pasos por segund
 Cada mago comparte desgaste y encantamiento entre sus dados. La tabla effects en dados.js define nombre, desplazamiento del centro de masa hacia la cara máxima, restitución, fricción y tono. Los cambios de probabilidad surgen del movimiento. No hay porcentajes fijos. Las fisuras modelan un cambio de equilibrio y de superficie, sin separar el dado en fragmentos.
 
 La escala de daño se basa en los 50 puntos de vida iniciales. Hasta el 10 % es leve, hasta el 20 % es medio y por encima es alto. El indicador se satura al 30 % y la cifra conserva el daño completo. Los umbrales están en impact en mesa.js.
+
+## El primer duelo
+
+Desde el menú inicial elige **Ver prólogo** o abre [prologo.html](prologo.html) junto con taller.js y prologo.js. Son seis planos de seis segundos con texto en español, sin audio ni descargas. Puedes pausar, desplazarte por la secuencia, repetirla o volver a la mesa. Con movimiento reducido comienza en pausa. Sin WebGL se conserva el relato sobre el fondo animado.
+
+La historia de los libros rúnicos y la forja pertenece al prólogo de esta variante. La reparación y la ruptura se muestran en la historia y no cambian las reglas de la mesa. Los dos retratos 3D de medio cuerpo se modelaron a partir de las portadas aportadas de Sorcellerie y Le duel des magiciens. Como contexto se consultó [Créations Chaos](https://creationschaos.com/). No se incluyen imágenes ni modelos descargados.
+
+Para editar las mallas en Blender, ejecuta `node exportar.cjs` desde la raíz. Genera o reemplaza maga.glb y mago.glb en el directorio actual. Importa como glTF 2.0. Cada figura tiene cabeza, túnica y dos brazos con pivotes de hombro y colores por vértice. La iluminación y la animación se ejecutan en prologo.js. El navegador genera las mallas directamente desde taller.js y no necesita los GLB.
