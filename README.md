@@ -4,10 +4,20 @@
 
 ## Mesa local
 
-Abre index.html junto a mesa.js en un navegador o publica main desde la raíz en GitHub Pages. De 2 a 10 personas comparten un dispositivo por turnos. La partida se guarda en localStorage. El relevo oculta las manos, pero cualquiera con acceso al dispositivo puede ver el estado.
+Conserva juntos index.html, estilo.css, dados.js, escena.js, mesa.js e inventario.html. Abre index.html en un navegador o publica main desde la raíz en GitHub Pages. De 2 a 10 personas comparten un dispositivo por turnos. La partida se guarda en localStorage. El relevo oculta las manos, pero cualquiera con acceso al dispositivo puede ver el estado.
 
 La variante de prueba usa ocho tipos de carta y efectos propios. No reproduce el mazo histórico. Las reglas están en «Cómo jugar». Los cambios de pestaña y las partidas simultáneas en varias ventanas no se sincronizan.
 
 ## Pruebas
 
 Ejecuta `node prueba.cjs` para verificar los recuentos y simular partidas de 2 y 10 personas. La prueba de interfaz `node check.cjs` requiere Playwright con Chromium instalado.
+
+## Espectador y dados
+
+Elige de 2 a 10 magos y pulsa «Ver partida automática». Los bots priorizan curarse por debajo de 30 de vida, subir de poder y atacar a un rival vivo al azar. Anulan si pueden. Al pausar se completa la acción en curso. Puedes seguir manualmente o reanudar el modo automático. Tras recargar, la partida se abre en modo manual.
+
+El motor de dados.js integra movimiento y rotación en 3D a 120 pasos por segundo. La orientación y el impulso iniciales son aleatorios. Se calcula el contacto de los vértices con el suelo, con una inercia escalar aproximada, límites de mesa y colisiones esféricas entre dados. La simulación termina al asentarse o tras cinco segundos físicos, ajustando la cara más horizontal al plano. escena.js proyecta la trayectoria sobre Canvas y respeta la preferencia de reducir movimiento.
+
+Cada mago comparte desgaste y encantamiento entre sus dados. La tabla effects en dados.js define nombre, desplazamiento del centro de masa hacia la cara máxima, restitución, fricción y tono. Los cambios de probabilidad surgen del movimiento. No hay porcentajes fijos. Las fisuras modelan un cambio de equilibrio y de superficie, sin separar el dado en fragmentos.
+
+La escala de daño se basa en los 50 puntos de vida iniciales. Hasta el 10 % es leve, hasta el 20 % es medio y por encima es alto. El indicador se satura al 30 % y la cifra conserva el daño completo. Los umbrales están en impact en mesa.js.
