@@ -163,7 +163,7 @@ function button(action,title,value='',style='gold'){
  return '<button class="'+style+'" data-action="'+action+'" data-value="'+value+'">'+title+'</button>';
 }
 function setup(){
- app.innerHTML='<div class="veil hero"><div><small>Duelo local · 2 a 10 personas</small><h1>El círculo de magos</h1><p>Juega por turnos o mira un duelo entre magos.</p><form><label>Participantes<select >'+Array.from({length:9},(_,i)=>'<option>'+(i+2)+'</option>').join('')+'</select></label><div class="grid" id="names"></div><div class="actions"><button class="gold">Jugar por turnos</button><button class="auto" value="auto">▶ Ver partida automática</button></div></form></div>'+stage('Mesa arcana · Vista previa','')+'</div>';
+ app.innerHTML='<div class="veil hero"><div><small>Duelo local · 2 a 10 personas</small><h1>El círculo de magos</h1><p>Juega por turnos o mira un duelo entre magos.</p><p><a href="prologo.html">▶ Ver prólogo · 36 s</a></p><form><label>Participantes<select >'+Array.from({length:9},(_,i)=>'<option>'+(i+2)+'</option>').join('')+'</select></label><div class="grid" id="names"></div><div class="actions"><button class="gold">Jugar por turnos</button><button class="auto" value="auto">▶ Ver partida automática</button></div></form></div>'+stage('Mesa arcana · Vista previa','')+'</div>';
  const demo=Dados.roll(6,3,'normal',Math.random,false);
  const preview=demo.frames.at(-1);
  preview.forEach((d,i)=>{d.p[0]=(i-1)*2.25;d.p[1]=i===1?-.6:.4});
