@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El primer duelo · Emmerlaüs</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090610;color:#ffe8bb;font:16px Georgia,serif;height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+header,footer{display:flex;align-items:center;gap:18px;padding:12px 4vw;background:#0d0914}
+header{justify-content:space-between;border-bottom:1px solid #6f492c;letter-spacing:.16em;text-transform:uppercase}
+a,button{color:#ffdfa3;text-decoration:none;border:1px solid #966a44;border-radius:4px;background:#201622;padding:9px 14px;font:15px Georgia;letter-spacing:normal;text-transform:none;cursor:pointer}
+a:hover,button:hover{background:#483038}
+main{position:relative;overflow:hidden;min-height:0;background:radial-gradient(ellipse at 50% 45%,#74314a,#241936 47%,#080610 82%)}
+canvas{position:absolute;width:100%;height:100%}
+#film{mask-image:linear-gradient(black 70%,transparent 99%)}
+@media(max-aspect-ratio:3/4){#film{mask-image:linear-gradient(black 55%,transparent 72%)}}
+section{position:absolute;bottom:0;width:100%;text-align:center;background:linear-gradient(transparent,#08050eee 54%,#08050e);padding:7vh 5vw 2vh}
+h1{font:normal clamp(12px,1.25vw,19px) Georgia;color:#f2b863;letter-spacing:.24em;text-transform:uppercase}
+p{font-size:clamp(18px,2.1vw,32px);line-height:1.28;margin:.45em auto 0;max-width:43em;text-wrap:balance;text-shadow:0 2px 4px black}
+footer{border-top:1px solid #533422;font-variant-numeric:tabular-nums}
+input{accent-color:#efbb72;flex:1;min-width:40px;cursor:pointer}
+button{min-width:85px}
+@media(max-width:540px){header,footer{font-size:13px;gap:9px}section{padding-bottom:4vh}}
+@media(max-height:510px){header,footer{padding:4px 3vw}p{font-size:16px}h1{margin:0;font-size:10px}section{padding-top:4vh}button,a{padding:5px 9px}}
+</style>
+<header>Emmerlaüs <a href="index.html">Ir a la mesa →</a></header>
+<main>
+<canvas id="sky" aria-hidden="true"></canvas><canvas id="film" aria-label="Prólogo animado en 3D"></canvas>
+<section><h1></h1><p></p></section>
+</main>
+<footer><button>Pausar</button><input type="range" min="0" max="36" step=".1" value="0" aria-label="Tiempo del prólogo"><output></output></footer>
+<script src="taller.js"></script><script src="prologo.js"></script>
+</html>
