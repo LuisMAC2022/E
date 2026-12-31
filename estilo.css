@@ -30,3 +30,16 @@ canvas{display:block;position:relative;width:100%;height:auto;max-width:780px;ma
 .hero .stage canvas{width:132%;max-width:none;margin-left:-16%}
 .result canvas{max-width:640px}
 @media(max-width:550px){.hero .stage canvas{width:135%;margin-left:-17.5%}.result{padding:4px}.result .stage{margin:0}.box small{font-size:10px}.stage small{padding-inline:24px}}
+
+#observatorio{margin:0 auto 16px;max-width:960px;border:1px solid #b78b52;background:#0d1121;border-radius:12px;overflow:hidden;text-align:center;scroll-margin:8px}
+#duelo{max-width:none;width:100%;aspect-ratio:16/9}
+#rotulo{font:clamp(16px,2vw,22px) Georgia;color:#ffe4af;padding:12px;overflow-wrap:anywhere;white-space:pre-wrap}
+#app .hero{display:block}#app .hero h1{margin-top:6px}
+#app .stage canvas{max-width:360px}
+#app .stage{margin:8px auto;max-width:640px}
+#muestra{color:#ffdc9d;border-color:#997041}
+@media(min-width:760px){#observatorio{max-width:min(960px,92vh)}}
+
+/* La piedra indica la familia. La etiqueta conserva el color de defensa. */
+.card i{display:grid;place-items:center;width:66px;height:66px;border-radius:50%;margin:8px auto 12px;border:2px solid #d4ab6d;background:radial-gradient(circle at 28% 19%,#ffffff91,transparent 16%),radial-gradient(circle at 44% 34%,var(--stone),#100f20 76%);box-shadow:0 0 0 3px #090c1b,0 0 0 4px #ae844c,0 4px 14px #060711;text-shadow:0 2px 4px #111}
+.card b{font-family:Georgia,serif;color:#ffdda0}

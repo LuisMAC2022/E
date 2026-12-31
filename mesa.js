@@ -44,9 +44,16 @@ function handoff(){
  }
 }
 function note(msg){game.log.unshift(msg);game.log.length=Math.min(12,game.log.length)}
-function finish(){
+function finish(fx){
  const g=game;g.attack=null;fill(g.players[g.turn]);
  do{g.turn=(g.turn+1)%g.players.length;if(!g.turn)g.round++}while(g.players[g.turn].hp<=0);
+ if(fx&&typeof Director!=='undefined'){
+  visible=false;chosen=null;busy=true;save();
+  app.innerHTML=controls();
+  document.querySelector('#observatorio').scrollIntoView({block:'start'});
+  Director.show(fx,fx.label,()=>{if(game===g){busy=false;handoff()}});
+  return;
+ }
  handoff();
 }
 let automatic=false,timer,busy=false,lastRoll=null;
@@ -77,13 +84,22 @@ function cast(p,sides,count,title,callback){
  };
  if(!app.querySelector)return resolve();
  app.innerHTML=controls()+stage(label,'Tirando…')+'<p>'+game.log.slice(0,2).join('<br>')+'</p>';
- app.scrollIntoView?.({block:'start'});
+ document.querySelector('#observatorio').scrollIntoView({block:'start'});
  animateDice(app.querySelector('canvas'),result,resolve);
 }
 function impact(n,healing=false){
  const tier=healing?['Curación','#78edbe']:n===0?['Esquiva','#9cdcff']:
   n<=5?['Daño leve','#f0da85']:n<=10?['Daño medio','#ffa45e']:['Daño alto','#ff778e'];
  return '<div style="color:'+tier[1]+'"><b>'+tier[0]+' · '+n+'</b><span class="meter"><i style="width:'+Math.min(100,n*100/15)+'%"></i></span></div>';
+}
+function shot(id,target,outcome='',amount=0){
+ const i=game.turn,actor=game.players[i],victim=game.players[target];
+ const other=i===target?game.players.findIndex((p,j)=>j!==i&&p.hp>0):target;
+ const side=i<other?1:-1;
+ const ko=victim.hp===0;
+ const result=outcome==='block'?'Anulación':outcome==='miss'?'Esquiva':ko?'Fuera del duelo':amount+' de daño';
+ const label=actor.name+' · '+types[id][0]+(i===target?(id===4?' · +'+amount+' de vida':''):' → '+victim.name+' · '+result);
+ return {id,side,outcome,ko,label};
 }
 function play(target){
  const g=game,p=g.players[g.turn],id=p.hand.splice(chosen,1)[0],t=types[id];
@@ -96,15 +112,15 @@ function play(target){
  if(id===4)return cast(p,6,2,'Poción de '+name(g.turn),(heal)=>{
   p.hp+=heal;p.magic='frost';
   Object.assign(g.last,{n:heal,heal:true});
-  note(name(g.turn)+' recuperó '+heal+' de vida y obtuvo escarcha.');finish();
+  note(name(g.turn)+' recuperó '+heal+' de vida y obtuvo escarcha.');finish(shot(id,g.turn,'',heal));
  });
- if(id===5){p.power++;note(name(g.turn)+' alcanzó poder '+p.power+'.')}
+ if(id===5){p.power++;note(name(g.turn)+' alcanzó poder '+p.power+'.');return finish(shot(id,g.turn))}
  finish();
 }
 function defend(cancel){
  const g=game,{target,id}=g.attack,p=g.players[target],actor=g.players[g.turn],k=actor.power,t=types[id];
  if(cancel){
-  g.used.push(p.hand.splice(p.hand.indexOf(6),1)[0]);note(name(target)+' anuló el ataque.');return finish();
+  g.used.push(p.hand.splice(p.hand.indexOf(6),1)[0]);note(name(target)+' anuló el ataque.');return finish(shot(id,target,'block'));
  }
  function apply(damage,expression){
   p.hp=Math.max(0,p.hp-damage);
@@ -112,7 +128,7 @@ function defend(cancel){
   if(damage&&magic&&p.hp)p.magic=magic;
   Object.assign(g.last,{n:damage,expression});
   note(name(target)+' · '+expression+' · '+damage+' de daño.'+(!p.hp?' Fuera del duelo.':damage&&magic?' Próxima tirada: '+effectName(p)+'.':''));
-  finish();
+  finish(shot(id,target,damage?'hit':'miss',damage));
  }
  if(id===2){
   lastRoll=null;g.last={label:t[0]};
@@ -163,13 +179,17 @@ function button(action,title,value='',style='gold'){
  return '<button class="'+style+'" data-action="'+action+'" data-value="'+value+'">'+title+'</button>';
 }
 function setup(){
- app.innerHTML='<div class="veil hero"><div><small>Duelo local · 2 a 10 personas</small><h1>El círculo de magos</h1><p>Juega por turnos o mira un duelo entre magos.</p><p><a href="prologo.html">▶ Ver prólogo · 36 s</a></p><form><label>Participantes<select >'+Array.from({length:9},(_,i)=>'<option>'+(i+2)+'</option>').join('')+'</select></label><div class="grid" id="names"></div><div class="actions"><button class="gold">Jugar por turnos</button><button class="auto" value="auto">▶ Ver partida automática</button></div></form></div>'+stage('Mesa arcana · Vista previa','')+'</div>';
- const demo=Dados.roll(6,3,'normal',Math.random,false);
- const preview=demo.frames.at(-1);
- preview.forEach((d,i)=>{d.p[0]=(i-1)*2.25;d.p[1]=i===1?-.6:.4});
- preview[0].effect='skull';preview[2].effect='slime';
- drawDice(app.querySelector('canvas'),preview,demo.width,true);
- app.querySelector('.stage strong').textContent='3d6 · '+demo.values.join(' + ')+' = '+demo.values.reduce((a,b)=>a+b);
+ app.innerHTML='<div class="veil hero"><div><small>Duelo local · 2 a 10 personas</small><h1>El círculo de magos</h1><p>Juega por turnos o mira un duelo entre magos.</p><button id="muestra" type="button">✧ Probar siguiente hechizo</button><p><a href="galeria.html">Ver modelos 3D</a> · <a href="prologo.html">▶ Ver prólogo · 36 s</a></p><form><label>Participantes<select >'+Array.from({length:9},(_,i)=>'<option>'+(i+2)+'</option>').join('')+'</select></label><div class="grid" id="names"></div><div class="actions"><button class="gold">Jugar por turnos</button><button class="auto" value="auto">▶ Ver partida automática</button></div></form></div>'+'</div>';
+ const demo=document.querySelector('#muestra');
+ let next=0;
+ demo.onclick=()=>{
+  const id=[3,0,4,7,5,2,1,0][next%8],outcome=next%8===1?'block':next%8===3?'miss':'';
+  demo.disabled=true;
+  document.querySelector('#observatorio').scrollIntoView({block:'start'});
+  Director.show({id,outcome,side:next++%2?-1:1},types[id][0]+(outcome==='block'?' · Anulación':outcome?' · Esquiva':''),()=>{
+   demo.disabled=false;Director.show({},'Observatorio del Eclipse');
+  });
+ };
  const select=app.querySelector('select'),box=app.querySelector('#names');
  select.onchange=()=>{
   while(box.children.length>+select.value)box.lastChild.remove();
@@ -186,6 +206,15 @@ function setup(){
 }
 function render(){
  const g=game;reset.hidden=!g;
+ if(typeof Director!=='undefined'){
+  let title='Observatorio del Eclipse';
+  if(g){
+   const a=g.turn,b=g.attack?.target??g.players.findIndex((p,i)=>i!==a&&p.hp>0);
+   title=b<0?'Victoria · '+g.players[a].name:[a,b].sort((x,y)=>x-y).map(i=>g.players[i].name).join('   ✧   ');
+   if(g.attack)title+=' · '+types[g.attack.id][0];
+  }
+  Director.show(g&&win()?{victory:true,side:g.turn<g.players.findIndex(p=>!p.hp)?1:-1}:{},title);
+ }
  if(!g)return setup();
  const who=g.attack?.target??g.turn,p=g.players[who],won=g.players.filter(x=>x.hp>0).length===1;
  let html='<small>Ronda '+g.round+' &nbsp; / &nbsp; Mazo '+g.deck.length+' &nbsp; / &nbsp; Descartes '+g.used.length+'</small><div class="grid">'+g.players.map((x,i)=>'<div class="box '+(!x.hp?'dead':i===who?'active':'')+'"><strong>'+name(i)+'</strong><br>'+(x.hp?'♥ '+x.hp+' · ✦ '+x.power+'<span class="hp"><i style="width:'+Math.min(100,x.hp*2)+'%"></i></span><small>'+effectName(x)+' · Uso '+Math.min(5,x.wear||0)+'/5</small>':'Eliminado')+'</div>').join('')+'</div>';
@@ -206,7 +235,7 @@ function render(){
  }else{
   html+='<h2>Mano de '+name(who)+'</h2><div class="grid">'+p.hand.map((id,i)=>{
    const t=types[id],color=({Roja:'#762e35',Azul:'#204675',Amarilla:'#795123'})[t[5]]||'#225851';
-   return '<button class="card" data-action="pick" data-value="'+i+'" style="--ink:'+color+'"><small>'+(t[5]||'Apoyo')+'</small><i>'+t[2]+'</i><b>'+t[0]+'</b><span>'+t[3]+'</span></button>';
+   return '<button class="card" data-action="pick" data-value="'+i+'" style="--ink:'+color+';--stone:'+(id===6?'#8351b7':id===5?'#b47739':id===4?'#13857e':'#d4551c')+'"><small>'+(t[5]||'Apoyo')+'</small><i>'+t[2]+'</i><b>'+t[0]+'</b><span>'+t[3]+'</span></button>';
   }).join('')+'</div>'+button('hide','Ocultar mano','','');
  }
  app.innerHTML=html+(g.log.length?'<h2>Crónica del duelo</h2><ol>'+g.log.map(s=>'<li>'+s+'</li>').join('')+'</ol>':'');
@@ -221,3 +250,4 @@ app.onclick=e=>{
  ({auto:toggleAuto,pass:finish,show(){visible=true;render()},hide:handoff,pick(){chosen=v;render()},back(){chosen=null;render()},discard:()=>play('discard'),hit:()=>play(v),use:()=>play(),roll:()=>defend(false),cancel:()=>defend(true),new:clearGame})[b.dataset.action]();
 };
 render();
+

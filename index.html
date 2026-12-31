@@ -13,7 +13,7 @@ button,input,select{border-radius:9px;background:#1a2233;border:1px solid #62708
 .card{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:235px;background:linear-gradient(155deg,var(--ink),#171b2b);border:1px solid #c8a772;outline:1px solid #efc58055;outline-offset:-6px}.card i{font:46px Georgia;color:#ffe2ab}.card span{font-size:14px}.active{border-color:#efc580}.dead{opacity:.52}.muted,li{color:#c0ccda}li:first-child{color:white}label{display:grid;gap:5px}footer{font-size:14px}details{width:100%} @media(max-width:550px){main{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.box{padding:12px}.card{min-height:210px}b{font-size:19px}}
 </style><link rel="stylesheet" href="estilo.css">
 <header><b>✧ Emmerlaüs</b><a href="inventario.html" target="_blank" rel="noopener">Inventario español ↗</a></header>
-<main id="app"></main>
+<main><figure id="observatorio"><canvas id="duelo" width="960" height="540" aria-label="Arena 3D del Observatorio del Eclipse"></canvas><figcaption id="rotulo" aria-live="polite"></figcaption></figure><section id="app"></section></main>
 <footer><details><summary>Cómo jugar · Variante de prueba</summary>
 <p>Usen un solo dispositivo. Cada mago empieza con 50 de vida, 1 de poder y 5 cartas. En tu turno juega o descarta una carta. Al terminar robas hasta tener cinco. Si se agota el mazo se barajan los descartes. Gana el último mago con vida.</p>
 <p>Al recibir un ataque puedes anularlo con una carta de tu mano o tirar un d20. Con 1 esquivas todo, con 2–10 evitas el daño azul o recibes la mitad del amarillo, redondeada hacia arriba. Con 11–19 recibes todo y con 20 el doble. Los ataques rojos impiden tirar. Las defensas se reponen al terminar tu propio turno.</p>
@@ -22,4 +22,5 @@ button,input,select{border-radius:9px;background:#1a2233;border:1px solid #62708
 <p>Con 50 de vida inicial, un golpe de 1 a 5 es leve, de 6 a 10 medio y desde 11 alto. La barra de daño se llena a los 15 puntos. El modo automático juega por todos. Al pausarlo se completa la acción en curso y se ocultan las manos.</p>
 <p>El mazo de prueba tiene 100 cartas de ocho tipos. Las cantidades, los efectos, el límite de poder y el reciclaje son decisiones de esta variante. El inventario histórico se consulta por separado. La pantalla de entrega oculta las manos entre turnos. Guardado local en este navegador, sin cuentas.</p></details>
 <span>Prototipo no oficial · 0.2</span><button id="reset" hidden>Nueva partida</button></footer>
-<script src="dados.js"></script><script src="escena.js"></script><script src="mesa.js"></script></html>
+<script src="dados.js"></script><script src="escena.js"></script><script src="taller.js"></script><script src="arena.js"></script><script src="director.js"></script><script src="mesa.js"></script></html>
+
